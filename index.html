@@ -4,18 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>Vrenly — team LLM router</title>
+<title>Vrenly — one account, shared free models</title>
 <style>
 :root{--bg:#f6f7f9;--surface:#fff;--border:#e2e6ec;--text:#111827;--muted:#6b7280;--accent:#2563eb;--soft:#eff6ff;--ok:#059669;--err:#dc2626}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
 .app{max-width:640px;margin:0 auto;padding:18px 16px 90px}
-.logo{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface);display:grid;place-items:center;font-weight:700;font-size:14px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface);display:grid;place-items:center;font-weight:700;font-size:14px}
 h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.2px}
 .sub{color:var(--muted);font-size:12px;margin-top:1px}
 .spacer{flex:1}
+.badge{font-size:10px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--border);border-radius:4px;padding:3px 7px;color:var(--muted)}
+.badge.demo{color:var(--accent);border-color:var(--accent);background:var(--soft)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:15px;margin-bottom:12px}
+.hero h2{font-size:23px;line-height:1.25;letter-spacing:-.5px;margin:0 0 6px}
+.hero p{color:var(--muted);margin:0 0 14px}
+.features{display:grid;gap:8px;margin:0 0 16px}
+.feature{display:flex;gap:9px;font-size:13px;align-items:flex-start}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;margin-top:6px}
 .card h2{font-size:13px;margin:0 0 10px;font-weight:600}
 label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:11px 0 5px}
 input,select{font:inherit;width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:6px;outline:none;background:#fff;color:var(--text);min-height:42px}
@@ -23,7 +30,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--s
 button{font:inherit;padding:9px 13px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer;min-height:40px}
 button:hover{border-color:#b9c2cf}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 button.wide{width:100%}button.text{border:0;background:none;color:var(--muted);min-height:32px;padding:4px 7px}
-.link{color:var(--accent);background:none;border:0;cursor:pointer;font:inherit;padding:0}
+.link{color:var(--accent);background:none;border:0;cursor:pointer;font:inherit;padding:0;text-decoration:underline}
 .err{color:var(--err);font-size:12px;min-height:16px;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;margin-bottom:12px}
 .stat{padding:13px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
@@ -31,8 +38,8 @@ button.wide{width:100%}button.text{border:0;background:none;color:var(--muted);m
 .stat b{display:block;font-size:19px;font-weight:600}.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .bar{height:4px;background:#eef0f3;border-radius:2px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--accent)}
 .tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1}.tabs button.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
-section{display:none}section.on{display:block}
-.chatbox{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:46vh;overflow:auto;margin-bottom:10px}
+section.pane{display:none}section.pane.on{display:block}
+.chatbox{display:flex;flex-direction:column;gap:8px;min-height:210px;max-height:42vh;overflow:auto;margin-bottom:10px}
 .msg{max-width:88%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;white-space:pre-wrap;word-break:break-word;font-size:13px}
 .msg.user{align-self:flex-end;background:var(--soft)}.msg.bot{align-self:flex-start;background:#fafbfc}
 .row{display:flex;gap:8px;align-items:center}.row input{flex:1}
@@ -40,113 +47,116 @@ section{display:none}section.on{display:block}
 .pill{font-size:10px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--muted)}
 .item{border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px}
 code{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
+.banner{background:var(--soft);border-color:#cfe0ff;color:#1e40af}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--text);color:#fff;padding:9px 14px;border-radius:6px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-#authScreen{max-width:420px;margin:11vh auto 0}
-details{margin-top:12px;font-size:12px;color:var(--muted)}summary{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="authScreen" class="app">
-  <header><div class="logo">V</div><div><h1>Vrenly</h1><div class="sub">Shared models for your team</div></div></header>
+<div class="app">
+<header><div class="logo">V</div><div><h1>Vrenly</h1><div class="sub" id="who">One account. Shared free models.</div></div><span class="spacer"></span><span class="badge" id="modeBadge">preview</span><button class="text" id="signout" style="display:none" onclick="logout()">Sign out</button></header>
+
+<div id="authScreen">
+  <div class="card hero">
+    <h2>One account for your whole team.</h2>
+    <p>Pool everyone's free API keys. Route every task to the right model. Keep every key private.</p>
+    <div class="features">
+      <div class="feature"><span class="dot"></span><span><b>Shared pool</b> — combine free tiers, never exceed a key's quota.</span></div>
+      <div class="feature"><span class="dot"></span><span><b>Smart routing</b> — code, reasoning, vision and bulk tasks go to the right model.</span></div>
+      <div class="feature"><span class="dot"></span><span><b>Token sharing</b> — give teammates access without sharing passwords.</span></div>
+    </div>
+    <button class="primary wide" onclick="demoLogin()">Explore the demo</button>
+    <div class="hint">No signup needed. Demo data is stored only on this device.</div>
+  </div>
   <div class="card">
-    <h1 id="authTitle" style="font-size:20px;margin-bottom:4px">Sign in</h1>
-    <div class="sub" id="authSub" style="margin-bottom:16px">Use your email and password to continue</div>
-    <label>Email</label>
-    <input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
-    <label>Password</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+    <h2>Team sign-in</h2>
+    <div class="sub" style="margin-bottom:10px">Available once a backend is connected.</div>
+    <label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@gmail.com">
+    <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password">
     <div class="err" id="authErr"></div>
-    <button class="primary wide" id="authBtn" onclick="auth()">Continue</button>
-    <div class="hint" style="margin-top:14px"><b>Front-end only.</b> Accounts and routing need a backend; none is connected yet.</div>
-    <div class="hint" style="margin-top:6px"><button class="link" id="toggle" onclick="toggle()">Create an account</button></div>
+    <button class="wide" onclick="auth()">Sign in</button>
+    <div class="hint" style="margin-top:10px">No backend is connected yet — use <button class="link" onclick="demoLogin()">Explore the demo</button> to see the product.</div>
   </div>
 </div>
 
-<div id="app" class="app" style="display:none">
-  <header><div class="logo">V</div><div><h1>Vrenly</h1><div class="sub" id="who">—</div></div><span class="spacer"></span><button class="text" onclick="logout()">Sign out</button></header>
-
+<div id="app" style="display:none">
+  <div class="card banner" id="demoBanner"><b>Demo mode.</b> Sample numbers, simulated replies and local-only keys/tokens. No backend or real model is connected.</div>
   <div class="tabs">
-    <button class="on" data-tab="home" onclick="tab('home')">Home</button>
-    <button data-tab="keys" onclick="tab('keys')">Keys</button>
-    <button data-tab="tokens" onclick="tab('tokens')">Tokens</button>
+    <button class="on" data-tab="home" onclick="pane('home')">Home</button>
+    <button data-tab="keys" onclick="pane('keys')">Keys</button>
+    <button data-tab="tokens" onclick="pane('tokens')">Tokens</button>
   </div>
 
-  <section id="tab-home" class="on">
+  <section id="pane-home" class="pane on">
     <div class="stats">
-      <div class="stat"><b id="rpm">—</b><span>Requests / min</span><div class="bar"><i id="rpmBar" style="width:0"></i></div></div>
-      <div class="stat"><b id="rpd">—</b><span>Requests today</span><div class="bar"><i id="rpdBar" style="width:0"></i></div></div>
-      <div class="stat"><b id="pool">—</b><span>Free keys in pool</span></div>
-      <div class="stat"><b id="mine">—</b><span>Your keys</span></div>
+      <div class="stat"><b id="rpm">18/60</b><span>Requests / min</span><div class="bar"><i id="rpmBar" style="width:30%"></i></div></div>
+      <div class="stat"><b id="rpd">412/2000</b><span>Requests today</span><div class="bar"><i id="rpdBar" style="width:21%"></i></div></div>
+      <div class="stat"><b id="pool">14</b><span>Free keys in pool</span></div>
+      <div class="stat"><b id="mine">3</b><span>Your keys</span></div>
     </div>
     <div class="card">
       <h2>Route a request</h2>
       <div class="row" style="margin-bottom:10px"><select id="model"><option value="auto">auto — smart free pool</option><option value="paid">paid — owner route</option></select><button class="text" onclick="clearChat()">Clear</button></div>
-      <div class="chatbox" id="chat"><div class="msg bot">Ask anything. Your keys stay private.</div></div>
-      <div class="row"><input id="prompt" placeholder="Message" onkeydown="if(event.key==='Enter')send()"><button class="primary" id="sendBtn" onclick="send()">Send</button></div>
-      <div class="err" id="chatErr"></div>
+      <div class="chatbox" id="chat"><div class="msg bot">Ask anything. In demo mode replies are simulated and clearly marked.</div></div>
+      <div class="row"><input id="prompt" placeholder="Message" onkeydown="if(event.key==='Enter')send()"><button class="primary" onclick="send()">Send</button></div>
     </div>
     <div class="card">
       <h2>Share access</h2>
-      <div class="sub" style="margin-bottom:10px">Give a teammate their own token. They get the same endpoint and your pool — with their own quota.</div>
+      <div class="sub" style="margin-bottom:10px">Create a token for a teammate — they get the endpoint and the pool, with their own quota.</div>
       <div class="row"><input id="tokenName" placeholder="Label, e.g. teammate97"><button class="primary" onclick="createToken()">Create token</button></div>
-      <div id="newTokenBox" class="item" style="display:none;margin-top:12px">
-        <div class="hint" style="margin:0 0 6px">Copy now — this is shown only once.</div>
-        <div class="row"><code id="newToken"></code><button onclick="copyText(document.getElementById('newToken').textContent)">Copy</button></div>
-      </div>
-      <div class="hint" id="endpointHint">Backend: not connected</div>
+      <div id="newTokenBox" class="item" style="display:none;margin-top:12px"><div class="hint" style="margin:0 0 6px">Shown once — copy it now.</div><div class="row"><code id="newToken"></code><button onclick="copyText(document.getElementById('newToken').textContent)">Copy</button></div></div>
+      <div class="hint" id="endpointHint">Endpoint: demo (no live API)</div>
     </div>
   </section>
 
-  <section id="tab-keys">
+  <section id="pane-keys" class="pane">
     <div class="card">
-      <h2>Add your API key</h2>
+      <h2>Add an API key</h2>
       <div class="row"><select id="provider"><option value="groq">Groq</option><option value="gemini">Google AI Studio</option><option value="openrouter">OpenRouter :free</option><option value="tokenharbor">Token Harbor</option><option value="opentyphoon">OpenTyphoon</option><option value="nextrouter">Next Router</option><option value="custom">Custom URL</option></select><button class="primary" onclick="addKey()">Add</button></div>
       <input id="keyValue" type="password" placeholder="API key  (custom: baseUrl|key)" style="margin-top:8px">
       <div class="err" id="keyErr"></div>
+      <div class="hint">Demo keys stay in this browser only and are never sent anywhere.</div>
     </div>
     <h2 style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Your keys</h2>
     <div class="card" id="keyList"></div>
   </section>
 
-  <section id="tab-tokens">
+  <section id="pane-tokens" class="pane">
     <div class="card">
-      <h2>Your access tokens</h2>
-      <div class="row" style="margin-bottom:10px"><span class="sub" style="flex:1">Use these in your apps or share privately.</span><button class="text" onclick="copyText(session.token||'')">Copy current</button></div>
+      <h2>Access tokens</h2>
+      <div class="sub" style="margin-bottom:10px">Demo tokens are for illustration only — not valid for a real API.</div>
       <div class="row"><input id="tokenName2" placeholder="Label for new token"><button class="primary" onclick="createToken()">Create</button></div>
       <div id="newTokenBox2" class="item" style="display:none;margin-top:12px"><div class="row"><code id="newToken2"></code><button onclick="copyText(document.getElementById('newToken2').textContent)">Copy</button></div></div>
     </div>
     <div class="card" id="tokenList"></div>
   </section>
 </div>
+</div>
 <div id="toast"></div>
 
 <script>
-const LS='vrenly-session';
-let session=JSON.parse(localStorage.getItem(LS)||'{}'),signup=false,busy=false;
+const LS='vrenly-demo';
+let demo=JSON.parse(localStorage.getItem(LS)||'{"keys":[],"tokens":[]}');
 const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(LS,JSON.stringify(demo))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function toast(m){const t=$('toast');t.textContent=m;t.className='show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2400)}
 async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch{}ta.remove()}toast('Copied')}
-function apiBase(){return (session.api||'').replace(/\/$/,'')}
-function heads(json){const h={};if(json)h['Content-Type']='application/json';if(session.token)h.Authorization='Bearer '+session.token;return h}
-async function call(path,opts={}){const r=await fetch(apiBase()+path,{...opts,headers:{...heads(!!opts.body),...(opts.headers||{})}});let j={};try{j=await r.json()}catch{}return {status:r.status,j}}
-function toggle(){signup=!signup;$('authTitle').textContent=signup?'Create your account':'Sign in';$('authBtn').textContent=signup?'Create account':'Continue';$('toggle').textContent=signup?'Sign in instead':'Create an account';$('authErr').textContent=''}
-async function auth(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('authErr').textContent='Email and password required';return}if(!apiBase()){$('authErr').textContent='No backend connected yet';return}const r=await call('/api/'+(signup?'signup':'login'),{method:'POST',body:JSON.stringify({email,password})});if(!r.j.token){$('authErr').textContent=r.j.error||'Something went wrong ('+r.status+')';return}session={token:r.j.token,api:apiBase(),email};localStorage.setItem(LS,JSON.stringify(session));enter()}
-function enter(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent=session.email||'connected';$('endpointHint').innerHTML='Backend: <code>'+esc(apiBase()||'not connected')+'</code>';loadDash()}
-function logout(){session={};localStorage.removeItem(LS);$('app').style.display='none';$('authScreen').style.display='';$('password').value=''}
-function tab(name){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
-async function loadDash(){const r=await call('/api/dashboard');if(r.status===401){logout();return}if(r.status!==200)return;const d=r.j,q=d.quota||{};$('rpm').textContent=(q.usedMin||0)+'/'+(q.rpmLimit||'—');$('rpd').textContent=(q.usedDay||0)+'/'+(q.rpdLimit||'—');$('rpmBar').style.width=Math.min(100,(q.usedMin||0)/(q.rpmLimit||1)*100)+'%';$('rpdBar').style.width=Math.min(100,(q.usedDay||0)/(q.rpdLimit||1)*100)+'%';$('pool').textContent=d.keys?.freeInPool??'—';$('mine').textContent=d.keys?.own??'—'}
-async function loadKeys(){const r=await call('/api/keys');const keys=r.j.keys||[];$('keyList').innerHTML=keys.length?keys.map(k=>`<div class="item"><span class="pill">${esc(k.provider)}</span> <span class="pill">${esc(k.tier||'free')}</span> <code>${esc(k.masked||'')}</code> <button class="text" style="float:right" onclick="removeKey('${esc(k.id)}')">Remove</button><div class="hint">${k.label?esc(k.label)+' · ':''}stored privately</div></div>`).join(''):'<div class="hint">No keys yet. Add one above to join the shared pool.</div>'}
-async function addKey(){const value=$('keyValue').value.trim();if(!value){$('keyErr').textContent='Paste a key';return}const provider=$('provider').value,b={provider};if(provider==='custom'){const i=value.indexOf('|');if(i<1){$('keyErr').textContent='Use baseUrl|key';return}b.baseUrl=value.slice(0,i);b.key=value.slice(i+1)}else b.key=value;const r=await call('/api/keys',{method:'POST',body:JSON.stringify(b)});$('keyErr').textContent=r.j.error||'';if(r.status===200){$('keyValue').value='';toast('Key added');loadKeys();loadDash()}}
-async function removeKey(id){await call('/api/keys/'+id,{method:'DELETE'});loadKeys();loadDash()}
-async function loadTokens(){const r=await call('/api/tokens');const list=r.j.tokens||[];$('tokenList').innerHTML=list.length?list.map(t=>`<div class="item"><b>${esc(t.name)}</b> <code style="float:right">${esc(t.masked)}</code><div class="hint">created ${esc((t.created||'').slice(0,10))}</div><button class="text" style="margin-top:6px" onclick="revokeToken('${esc(t.id)}')">Revoke</button></div>`).join(''):'<div class="hint">No tokens yet.</div>'}
-async function createToken(){const name=($('tokenName').value||$('tokenName2').value||'').trim()||'Shared token';const r=await call('/api/tokens',{method:'POST',body:JSON.stringify({name})});if(r.j.token){$('newToken').textContent=r.j.token;$('newToken2').textContent=r.j.token;$('newTokenBox').style.display='';$('newTokenBox2').style.display='';$('tokenName').value='';$('tokenName2').value='';toast('Token created');loadTokens();loadDash()}else toast(r.j.error||'Failed',true)}
-async function revokeToken(id){await call('/api/tokens/'+id,{method:'DELETE'});loadTokens();loadDash();toast('Token revoked')}
-function clearChat(){$('chat').innerHTML='<div class="msg bot">Ask anything. Your keys stay private.</div>'}
-async function send(){if(busy)return;const text=$('prompt').value.trim();if(!text)return;$('prompt').value='';const u=document.createElement('div');u.className='msg user';u.textContent=text;$('chat').appendChild(u);const out=document.createElement('div');out.className='msg bot';$('chat').appendChild(out);$('chat').scrollTop=$('chat').scrollHeight;busy=true;$('sendBtn').disabled=true;try{const r=await fetch(apiBase()+'/v1/chat/completions',{method:'POST',headers:heads(true),body:JSON.stringify({model:$('model').value,messages:[{role:'user',content:text}],stream:true})});if(!r.ok){const j=await r.json();throw new Error(j.error?.message||'HTTP '+r.status)}const reader=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data: '))continue;const d=line.slice(6);if(d==='[DONE]')continue;try{const j=JSON.parse(d);const t=j.choices?.[0]?.delta?.content;if(t)out.textContent+=t}catch{}}}if(!out.textContent)out.textContent='(empty response)';loadDash()}catch(e){out.textContent='Error: '+e.message}finally{busy=false;$('sendBtn').disabled=false}}
-if(session.token){enter();loadKeys();loadTokens()}
-setInterval(()=>{if(session.token)loadDash()},10000);
+function mask(v){v=String(v||'');return v.slice(0,4)+'…'+v.slice(-4)}
+function uid(){return Math.random().toString(36).slice(2,10)}
+function demoLogin(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent='Demo workspace';$('modeBadge').textContent='demo';$('modeBadge').classList.add('demo');$('signout').style.display='';loadKeys();loadTokens()}
+function logout(){demo={keys:[],tokens:[]};save();$('app').style.display='none';$('authScreen').style.display='';$('modeBadge').textContent='preview';$('modeBadge').classList.remove('demo');$('signout').style.display='none'}
+function auth(){$('authErr').textContent='No backend connected yet. Use Explore the demo.'}
+function pane(n){document.querySelectorAll('.pane').forEach(s=>s.classList.toggle('on',s.id==='pane-'+n));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));window.scrollTo({top:0,behavior:'smooth'})}
+function loadKeys(){const ks=demo.keys||[];$('mine').textContent=ks.length;$('keyList').innerHTML=ks.length?ks.map(k=>`<div class="item"><span class="pill">${esc(k.provider)}</span> <code>${esc(k.masked)}</code> <button class="text" style="float:right" onclick="removeKey('${k.id}')">Remove</button><div class="hint">Stored on this device only</div></div>`).join(''):'<div class="hint">No keys yet. Add one above.</div>'}
+function loadTokens(){const ts=demo.tokens||[];$('tokenList').innerHTML=ts.length?ts.map(t=>`<div class="item"><b>${esc(t.name)}</b> <code style="float:right">${esc(t.masked)}</code><div class="hint">Demo token — not valid for a live API</div><button class="text" style="margin-top:6px" onclick="revokeToken('${t.id}')">Revoke</button></div>`).join(''):'<div class="hint">No tokens yet. Create one above.</div>'}
+function addKey(){const v=$('keyValue').value.trim();if(!v){$('keyErr').textContent='Paste a key';return}const provider=$('provider').value;demo.keys.push({id:uid(),provider,masked:mask(v)});save();$('keyValue').value='';$('keyErr').textContent='';toast('Added to demo (local only)');loadKeys()}
+function removeKey(id){demo.keys=demo.keys.filter(k=>k.id!==id);save();loadKeys()}
+function createToken(){const name=($('tokenName').value||$('tokenName2').value||'').trim()||'Shared token';const token='demo_'+uid()+uid();const t={id:uid(),name,token,masked:mask(token)};demo.tokens.unshift(t);save();$('newToken').textContent=token;$('newToken2').textContent=token;$('newTokenBox').style.display='';$('newTokenBox2').style.display='';$('tokenName').value='';$('tokenName2').value='';toast('Demo token created');loadTokens()}
+function revokeToken(id){demo.tokens=demo.tokens.filter(t=>t.id!==id);save();loadTokens()}
+function clearChat(){$('chat').innerHTML='<div class="msg bot">Ask anything. In demo mode replies are simulated and clearly marked.</div>'}
+function send(){const text=$('prompt').value.trim();if(!text)return;$('prompt').value='';const u=document.createElement('div');u.className='msg user';u.textContent=text;$('chat').appendChild(u);const b=document.createElement('div');b.className='msg bot';b.textContent='DEMO REPLY — a live Vrenly backend would classify this as a task and route it to one of your team\'s free keys. No real model was called.';$('chat').appendChild(b);$('chat').scrollTop=$('chat').scrollHeight}
+if(demo.keys||demo.tokens){/* stored state is restored on demo login */}
 </script>
 </body>
 </html>
