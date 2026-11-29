@@ -58,7 +58,8 @@ details{margin-top:12px;font-size:12px;color:var(--muted)}summary{cursor:pointer
     <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
     <div class="err" id="authErr"></div>
     <button class="primary wide" id="authBtn" onclick="auth()">Continue</button>
-    <div class="hint" style="margin-top:14px"><button class="link" id="toggle" onclick="toggle()">Create an account</button></div>
+    <div class="hint" style="margin-top:14px"><b>Front-end only.</b> Accounts and routing need a backend URL — enter it under API server after deploying one.</div>
+    <div class="hint" style="margin-top:6px"><button class="link" id="toggle" onclick="toggle()">Create an account</button></div>
     <details><summary>API server (required)</summary><label>Worker URL from <code>wrangler deploy</code></label><input id="apiUrl" placeholder=""><div class="hint">No placeholder — paste the real URL after the Worker is deployed.</div></details>
   </div>
 </div>
