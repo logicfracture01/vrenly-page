@@ -112,6 +112,24 @@ button{position:relative;overflow:hidden}
 .hero>*{animation:rise .42s ease both}
 .hero>*:nth-child(2){animation-delay:.05s}.hero>*:nth-child(3){animation-delay:.1s}.hero>*:nth-child(4){animation-delay:.15s}.hero>*:nth-child(5){animation-delay:.2s}
 #toast.show{animation:pop .25s ease}
+@keyframes pop3d{0%{transform:perspective(600px) rotateX(14deg) translateZ(-18px) scale(.96);opacity:0}60%{transform:perspective(600px) rotateX(-4deg) translateZ(6px) scale(1.02)}100%{transform:perspective(600px) none;opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+body{perspective:1400px}
+.features,.stats{perspective:900px}
+[data-tilt]{transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;will-change:transform}
+[data-tilt]:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(8px);box-shadow:0 14px 30px rgba(16,24,40,.12)}
+[data-theme="dark"] [data-tilt]:hover{box-shadow:0 14px 32px rgba(0,0,0,.45)}
+.feature{transform-style:preserve-3d;transition:transform .25s ease,border-color .25s ease}
+.feature:hover{transform:perspective(700px) rotateX(5deg) translateY(-3px)}
+.feature .ic{transform:translateZ(14px)}
+.mark{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.mark:hover{transform:perspective(400px) rotateY(22deg) rotateX(-8deg) translateZ(4px)}
+.stat{transform-style:preserve-3d}
+.stat:hover{transform:perspective(700px) translateZ(10px)}
+.pop3d{animation:pop3d .45s cubic-bezier(.2,.8,.2,1) both}
+.depth-lift{box-shadow:0 2px 0 var(--border),0 10px 24px rgba(16,24,40,.07)}
+[data-theme="dark"] .depth-lift{box-shadow:0 2px 0 #0d1428,0 12px 28px rgba(0,0,0,.4)}
+.hero .ic,.banner .ic{animation:floaty 4s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -126,7 +144,7 @@ button{position:relative;overflow:hidden}
 </header>
 
 <div id="authScreen">
-  <div class="card hero">
+  <div class="card hero depth-lift" data-tilt>
     <h2>One account for your whole team.</h2>
     <p>Pool everyone's free API keys, route every task to the right model, and keep every key private — from a single dashboard.</p>
     <div class="features">
@@ -166,10 +184,10 @@ button{position:relative;overflow:hidden}
 
   <section id="pane-home" class="pane on">
     <div class="stats">
-      <div class="stat"><b>18/60</b><span>Requests / min</span><div class="bar"><i class="fill" style="--w:30%"></i></div></div>
-      <div class="stat"><b>412/2000</b><span>Requests today</span><div class="bar"><i class="fill" style="--w:21%"></i></div></div>
-      <div class="stat"><b id="pool">14</b><span>Free keys in pool</span><div class="bar"><i class="fill" style="--w:70%"></i></div></div>
-      <div class="stat"><b id="mine">0</b><span>Your keys</span><div class="bar"><i class="fill" style="--w:12%"></i></div></div>
+      <div class="stat" data-tilt><b>18/60</b><span>Requests / min</span><div class="bar"><i class="fill" style="--w:30%"></i></div></div>
+      <div class="stat" data-tilt><b>412/2000</b><span>Requests today</span><div class="bar"><i class="fill" style="--w:21%"></i></div></div>
+      <div class="stat" data-tilt><b id="pool">14</b><span>Free keys in pool</span><div class="bar"><i class="fill" style="--w:70%"></i></div></div>
+      <div class="stat" data-tilt><b id="mine">0</b><span>Your keys</span><div class="bar"><i class="fill" style="--w:12%"></i></div></div>
     </div>
     <div class="card">
       <h2>Routing preview</h2>
@@ -300,6 +318,10 @@ button{position:relative;overflow:hidden}
       <div class="row"><span class="sub" style="flex:1">Alert when sample usage exceeds</span><input id="alertThreshold" type="number" min="1" max="100" class="mini" value="25"><span class="sub">%</span></div>
       <div class="hint">Applies to the sample 18/60 RPM figure on Home.</div>
     </div>
+    <div class="card"><h2>Depth effects</h2>
+      <div class="kv"><span>3D tilt on cards</span><button class="text" id="depthBtn" onclick="toggleDepth()">On</button></div>
+      <div class="hint">Pointer-based tilt and layered depth. Disabled automatically with reduced motion.</div>
+    </div>
     <div class="card"><h2>Streaming resilience</h2>
       <div class="kv"><span>Preview retry UX</span><button class="text" id="retryBtn" onclick="toggleRetry()">Off</button></div>
       <div class="hint">Shows the retry message a live stream would display after a transient failure.</div>
@@ -328,6 +350,11 @@ function toggleRetry(){retryDemo=!retryDemo;$('retryBtn').textContent=retryDemo?
 const $=id=>document.getElementById(id);
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function haptic(ms){if(!reduceMotion&&navigator.vibrate)navigator.vibrate(ms||8)}
+let depthOn=localStorage.getItem('vrenly-3d')!=='off';
+function toggleDepth(){depthOn=!depthOn;localStorage.setItem('vrenly-3d',depthOn?'on':'off');$('depthBtn').textContent=depthOn?'On':'Off';if(!depthOn)document.querySelectorAll('[data-tilt]').forEach(el=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});haptic(10)}
+$('depthBtn').textContent=depthOn?'On':'Off';
+document.addEventListener('pointermove',e=>{if(!depthOn||reduceMotion||e.pointerType!=='mouse')return;const el=e.target.closest('[data-tilt]');if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty('--rx',(-y*7).toFixed(2)+'deg');el.style.setProperty('--ry',(x*7).toFixed(2)+'deg')});
+document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-tilt]');if(el){el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||reduceMotion)return;const r=document.createElement('span');r.className='ripple';const rect=b.getBoundingClientRect(),s=Math.max(rect.width,rect.height);r.style.width=r.style.height=s+'px';r.style.left=(e.clientX-rect.left-s/2)+'px';r.style.top=(e.clientY-rect.top-s/2)+'px';b.appendChild(r);setTimeout(()=>r.remove(),520);haptic(8)});
 function countUp(el,target){if(reduceMotion){el.textContent=target;return}const start=performance.now(),dur=520;function step(t){const p=Math.min(1,(t-start)/dur);el.textContent=Math.round(target*p);if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
 function save(){localStorage.setItem(LS,JSON.stringify(demo))}
@@ -358,7 +385,7 @@ function loadAdmin(){$('adminMembers').textContent=demo.members.length;$('adminK
 function updateMember(id,field,val){const m=demo.members.find(x=>x.id===id);if(!m)return;m[field]=field==='rpm'?Math.max(1,Number(val)||60):val;save();loadMembers();loadAdmin();toast('Updated')}
 function addKey(){const v=$('keyValue').value.trim();if(!v){$('keyErr').textContent='Paste a key';return}const provider=$('provider').value;demo.keys.push({id:uid(),provider,masked:mask(v)});save();$('keyValue').value='';$('keyErr').textContent='';toast('Added to demo (local only)');logEvent('key','Added '+provider+' key');keyRender();loadAdmin()}
 function removeKey(id){const k=demo.keys.find(x=>x.id===id);demo.keys=demo.keys.filter(x=>x.id!==id);save();logEvent('key','Removed '+(k?k.provider:'')+' key');keyRender();loadAdmin()}
-function createToken(){const name=($('tokenName').value||$('tokenName2').value||'').trim()||'Shared token';const token='demo_'+uid()+uid();demo.tokens.unshift({id:uid(),name,token,masked:mask(token)});save();$('newToken').textContent=token;$('newToken2').textContent=token;$('newTokenBox').style.display='';$('newTokenBox2').style.display='';$('tokenName').value='';$('tokenName2').value='';toast('Demo token created');logEvent('token','Created token: '+name);tokenRender();loadAdmin()}
+function createToken(){const name=($('tokenName').value||$('tokenName2').value||'').trim()||'Shared token';const token='demo_'+uid()+uid();demo.tokens.unshift({id:uid(),name,token,masked:mask(token)});save();$('newToken').textContent=token;$('newToken2').textContent=token;$('newTokenBox').style.display='';$('newTokenBox2').style.display='';if(!reduceMotion){$('newTokenBox').classList.add('pop3d');$('newTokenBox2').classList.add('pop3d');setTimeout(()=>{$('newTokenBox').classList.remove('pop3d');$('newTokenBox2').classList.remove('pop3d')},500)}$('tokenName').value='';$('tokenName2').value='';toast('Demo token created');logEvent('token','Created token: '+name);tokenRender();loadAdmin()}
 function revokeToken(id){const t=demo.tokens.find(x=>x.id===id);demo.tokens=demo.tokens.filter(x=>x.id!==id);save();logEvent('token','Revoked '+(t?t.name:'')+' token');tokenRender();loadAdmin()}
 function addMember(){const name=$('memberName').value.trim();if(!name){toast('Name required',true);return}const rpm=Math.max(1,Number($('memberRpm').value)||60);demo.members.push({id:uid(),name,rpm,role:'member'});save();$('memberName').value='';toast('Teammate added');logEvent('team','Added '+name+' ('+rpm+' RPM)');loadMembers();loadAdmin()}
 function invite(){const email=$('inviteEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Valid email required',true);return}const token='demo_'+uid()+uid();demo.tokens.unshift({id:uid(),name:email,token,masked:mask(token)});save();$('inviteOut').innerHTML='Invitation ready for <b>'+esc(email)+'</b> — token <code>'+token+'</code> (demo only, no email sent)';logEvent('team','Invited '+email);tokenRender();loadAdmin()}
