@@ -58,9 +58,8 @@ details{margin-top:12px;font-size:12px;color:var(--muted)}summary{cursor:pointer
     <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
     <div class="err" id="authErr"></div>
     <button class="primary wide" id="authBtn" onclick="auth()">Continue</button>
-    <div class="hint" style="margin-top:14px"><b>Front-end only.</b> Accounts and routing need a backend URL — enter it under API server after deploying one.</div>
+    <div class="hint" style="margin-top:14px"><b>Front-end only.</b> Accounts and routing need a backend; none is connected yet.</div>
     <div class="hint" style="margin-top:6px"><button class="link" id="toggle" onclick="toggle()">Create an account</button></div>
-    <details><summary>API server (required)</summary><label>Worker URL from <code>wrangler deploy</code></label><input id="apiUrl" placeholder=""><div class="hint">No placeholder — paste the real URL after the Worker is deployed.</div></details>
   </div>
 </div>
 
@@ -95,7 +94,7 @@ details{margin-top:12px;font-size:12px;color:var(--muted)}summary{cursor:pointer
         <div class="hint" style="margin:0 0 6px">Copy now — this is shown only once.</div>
         <div class="row"><code id="newToken"></code><button onclick="copyText(document.getElementById('newToken').textContent)">Copy</button></div>
       </div>
-      <div class="hint" id="endpointHint">API server: not configured</div>
+      <div class="hint" id="endpointHint">Backend: not connected</div>
     </div>
   </section>
 
@@ -129,12 +128,12 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function toast(m){const t=$('toast');t.textContent=m;t.className='show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2400)}
 async function copyText(v){try{await navigator.clipboard.writeText(v)}catch(e){const ta=document.createElement('textarea');ta.value=v;ta.style.position='fixed';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch{}ta.remove()}toast('Copied')}
-function apiBase(){return (session.api||$('apiUrl').value||'').replace(/\/$/,'')}
+function apiBase(){return (session.api||'').replace(/\/$/,'')}
 function heads(json){const h={};if(json)h['Content-Type']='application/json';if(session.token)h.Authorization='Bearer '+session.token;return h}
 async function call(path,opts={}){const r=await fetch(apiBase()+path,{...opts,headers:{...heads(!!opts.body),...(opts.headers||{})}});let j={};try{j=await r.json()}catch{}return {status:r.status,j}}
 function toggle(){signup=!signup;$('authTitle').textContent=signup?'Create your account':'Sign in';$('authBtn').textContent=signup?'Create account':'Continue';$('toggle').textContent=signup?'Sign in instead':'Create an account';$('authErr').textContent=''}
-async function auth(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('authErr').textContent='Email and password required';return}if(!apiBase()){$('authErr').textContent='Open Advanced and enter the Worker URL';return}const r=await call('/api/'+(signup?'signup':'login'),{method:'POST',body:JSON.stringify({email,password})});if(!r.j.token){$('authErr').textContent=r.j.error||'Something went wrong ('+r.status+')';return}session={token:r.j.token,api:apiBase(),email};localStorage.setItem(LS,JSON.stringify(session));enter()}
-function enter(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent=session.email||'connected';$('endpointHint').innerHTML='API server: <code>'+esc(apiBase()||'not configured')+'</code>';loadDash()}
+async function auth(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('authErr').textContent='Email and password required';return}if(!apiBase()){$('authErr').textContent='No backend connected yet';return}const r=await call('/api/'+(signup?'signup':'login'),{method:'POST',body:JSON.stringify({email,password})});if(!r.j.token){$('authErr').textContent=r.j.error||'Something went wrong ('+r.status+')';return}session={token:r.j.token,api:apiBase(),email};localStorage.setItem(LS,JSON.stringify(session));enter()}
+function enter(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent=session.email||'connected';$('endpointHint').innerHTML='Backend: <code>'+esc(apiBase()||'not connected')+'</code>';loadDash()}
 function logout(){session={};localStorage.removeItem(LS);$('app').style.display='none';$('authScreen').style.display='';$('password').value=''}
 function tab(name){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='tab-'+name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
 async function loadDash(){const r=await call('/api/dashboard');if(r.status===401){logout();return}if(r.status!==200)return;const d=r.j,q=d.quota||{};$('rpm').textContent=(q.usedMin||0)+'/'+(q.rpmLimit||'—');$('rpd').textContent=(q.usedDay||0)+'/'+(q.rpdLimit||'—');$('rpmBar').style.width=Math.min(100,(q.usedMin||0)/(q.rpmLimit||1)*100)+'%';$('rpdBar').style.width=Math.min(100,(q.usedDay||0)/(q.rpdLimit||1)*100)+'%';$('pool').textContent=d.keys?.freeInPool??'—';$('mine').textContent=d.keys?.own??'—'}
@@ -146,8 +145,7 @@ async function createToken(){const name=($('tokenName').value||$('tokenName2').v
 async function revokeToken(id){await call('/api/tokens/'+id,{method:'DELETE'});loadTokens();loadDash();toast('Token revoked')}
 function clearChat(){$('chat').innerHTML='<div class="msg bot">Ask anything. Your keys stay private.</div>'}
 async function send(){if(busy)return;const text=$('prompt').value.trim();if(!text)return;$('prompt').value='';const u=document.createElement('div');u.className='msg user';u.textContent=text;$('chat').appendChild(u);const out=document.createElement('div');out.className='msg bot';$('chat').appendChild(out);$('chat').scrollTop=$('chat').scrollHeight;busy=true;$('sendBtn').disabled=true;try{const r=await fetch(apiBase()+'/v1/chat/completions',{method:'POST',headers:heads(true),body:JSON.stringify({model:$('model').value,messages:[{role:'user',content:text}],stream:true})});if(!r.ok){const j=await r.json();throw new Error(j.error?.message||'HTTP '+r.status)}const reader=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data: '))continue;const d=line.slice(6);if(d==='[DONE]')continue;try{const j=JSON.parse(d);const t=j.choices?.[0]?.delta?.content;if(t)out.textContent+=t}catch{}}}if(!out.textContent)out.textContent='(empty response)';loadDash()}catch(e){out.textContent='Error: '+e.message}finally{busy=false;$('sendBtn').disabled=false}}
-$('apiUrl').addEventListener('change',()=>{const v=$('apiUrl').value.trim();$('endpointHint').innerHTML='API server: <code>'+esc(v||'not configured')+'</code>';if(session.api){session.api=v;localStorage.setItem(LS,JSON.stringify(session))}});
-if(session.token){$('apiUrl').value=session.api||'';enter();loadKeys();loadTokens()}else{$('apiUrl').value=''}
+if(session.token){enter();loadKeys();loadTokens()}
 setInterval(()=>{if(session.token)loadDash()},10000);
 </script>
 </body>
