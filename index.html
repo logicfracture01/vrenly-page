@@ -1,22 +1,99 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>vrenly1.duckdns.org</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Vrenly — shared free LLM router</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
-.card{background:#1e293b;padding:2rem 3rem;border-radius:1rem;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
-h1{margin:0 0 .5rem;font-size:2rem}
-p{color:#94a3b8;margin:0}
-a{color:#38bdf8}
+:root{--bg:#f6f7f9;--surface:#fff;--border:#e2e6ec;--text:#111827;--muted:#6b7280;--accent:#2563eb;--soft:#eff6ff;--ok:#059669;--err:#dc2626}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:620px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.mark{width:30px;height:30px;border:1px solid var(--border);border-radius:6px;background:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:700}
+h1{font-size:16px;margin:0;font-weight:600}.sub{font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 5px}
+input,select{font:inherit;width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:6px;outline:none;background:#fff;color:var(--text);min-height:42px}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)}
+button{font:inherit;padding:10px 14px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer;min-height:42px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.wide{width:100%}button.text{border:0;background:none;color:var(--muted);min-height:32px;padding:5px 8px}
+.err{color:var(--err);font-size:12px;min-height:16px;margin-top:8px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1}.tabs button.on{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#app,#auth{display:none}.show{display:block!important}
+.chatbox{display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:50vh;overflow:auto;margin-bottom:10px}
+.msg{max-width:88%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;white-space:pre-wrap;word-break:break-word;font-size:13px}
+.msg.user{align-self:flex-end;background:var(--soft)}.msg.bot{align-self:flex-start;background:#fafbfc}
+.row{display:flex;gap:8px;align-items:center}.hint{font-size:11px;color:var(--muted);margin-top:7px}
+.keycard{border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;font-size:12px}
+.pill{font-size:10px;border:1px solid var(--border);border-radius:4px;padding:2px 6px;color:var(--muted)}
+code{font:12px ui-monospace,Menlo,monospace;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--text);color:#fff;padding:9px 14px;border-radius:6px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<div class="card">
-<h1>It works! 🎉</h1>
-<p>vrenly1.duckdns.org is live.</p>
-<p style="margin-top:1rem;font-size:.85rem">Hosted on GitHub Pages · DNS via DuckDNS</p>
+<div class="wrap">
+<header><div class="mark">V</div><div><h1>Vrenly</h1><div class="sub">One account. Shared free models.</div></div></header>
+
+<div id="auth" class="show">
+  <div class="card">
+    <div class="tabs"><button id="tabSignup" class="on" onclick="mode('signup')">Create account</button><button id="tabLogin" onclick="mode('login')">Sign in</button></div>
+    <div id="nameField"><label>Your name</label><input id="name" placeholder="e.g. friend1"></div>
+    <label>Email</label><input id="email" type="email" placeholder="you@example.com">
+    <label>Password</label><input id="password" type="password" placeholder="at least 8 characters">
+    <label>API server</label><input id="apiUrl" placeholder="https://vrenly-api.YOUR-SUBDOMAIN.workers.dev">
+    <div class="err" id="authErr"></div>
+    <button class="primary wide" id="authBtn" onclick="submitAuth()">Create account</button>
+    <div class="hint">Accounts are handled by the Vrenly Cloudflare Worker. Set its URL above (saved on this device).</div>
+  </div>
 </div>
+
+<div id="app">
+  <div class="card">
+    <div class="row"><span class="sub" style="flex:1" id="who">—</span><button class="text" onclick="logout()">Sign out</button></div>
+    <div class="hint" id="quota"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px"><select id="model" style="flex:1"><option value="auto">auto — smart free pool</option><option value="paid">paid — owner route</option></select><button class="text" onclick="clearChat()">Clear</button></div>
+    <div class="chatbox" id="chat"><div class="msg bot">Ask anything. Your keys stay private.</div></div>
+    <div class="row"><input id="prompt" placeholder="Message" onkeydown="if(event.key==='Enter')send()"><button class="primary" id="sendBtn" onclick="send()">Send</button></div>
+    <div class="err" id="chatErr"></div>
+  </div>
+  <h2 style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Your keys</h2>
+  <div class="card">
+    <div class="row"><select id="provider" style="flex:1"><option value="groq">Groq</option><option value="gemini">Google AI Studio</option><option value="openrouter">OpenRouter :free</option><option value="tokenharbor">Token Harbor</option><option value="opentyphoon">OpenTyphoon</option><option value="custom">Custom URL</option></select><button id="addKeyBtn" onclick="addKey()">Add</button></div>
+    <input id="keyValue" type="password" placeholder="API key  (custom: baseUrl|key)" style="margin-top:8px">
+    <div class="err" id="keyErr"></div>
+    <div id="keys" style="margin-top:10px"></div>
+  </div>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const LS='vrenly-session';
+let session=JSON.parse(localStorage.getItem(LS)||'{}'),modeName='signup',busy=false;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(m){const t=$('toast');t.textContent=m;t.className='show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2400)}
+function apiUrl(){return (session.api||$('apiUrl').value).replace(/\/$/,'')}
+function headers(json){const h={};if(json)h['Content-Type']='application/json';if(session.token)h.Authorization='Bearer '+session.token;return h}
+async function call(path,opts={}){const r=await fetch(apiUrl()+path,{...opts,headers:{...headers(!!opts.body),...(opts.headers||{})}});let j={};try{j=await r.json()}catch{}return {status:r.status,j}}
+function mode(m){modeName=m;$('tabSignup').classList.toggle('on',m==='signup');$('tabLogin').classList.toggle('on',m==='login');$('nameField').style.display=m==='signup'?'':'none';$('authBtn').textContent=m==='signup'?'Create account':'Sign in';$('authErr').textContent=''}
+async function submitAuth(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('authErr').textContent='Email and password required';return}const url=$('apiUrl').value.trim();if(!url){$('authErr').textContent='Enter the API server URL';return}$('authErr').textContent='';const body=modeName==='signup'?{email,password,name:$('name').value.trim()}:{email,password};const r=await call('/api/'+(modeName==='signup'?'signup':'login'),{method:'POST',body:JSON.stringify(body)});if(!r.j.token){$('authErr').textContent=r.j.error||'Failed ('+r.status+')';return}session={token:r.j.token,api:url,email};localStorage.setItem(LS,JSON.stringify(session));enterApp();toast('Connected')}
+function enterApp(){$('auth').classList.remove('show');$('app').classList.add('show');$('who').textContent=session.email||'connected';loadKeys();loadMe()}
+async function loadMe(){const r=await call('/api/me');if(r.status!==200){logout();return}const u=r.j.user||{};$('quota').textContent=(u.rpmLimit||'—')+' RPM · '+(u.rpdLimit||'—')+' RPD'}
+async function logout(){session={};localStorage.removeItem(LS);$('app').classList.remove('show');$('auth').classList.add('show');$('apiUrl').value=''}
+async function loadKeys(){const r=await call('/api/keys');const keys=r.j.keys||[];$('keys').innerHTML=keys.length?keys.map(k=>`<div class="keycard"><span class="pill">${esc(k.provider)}</span> <span class="pill">${esc(k.tier||'free')}</span> <code>${esc(k.masked||'')}</code> <button class="text" style="float:right" onclick="removeKey('${esc(k.id)}')">Remove</button><div class="hint">${k.rpm||0}/min · ${k.rpd||0} today</div></div>`).join(''):'<div class="hint">No keys yet. Add one to join the shared pool.</div>'}
+async function addKey(){const value=$('keyValue').value.trim();if(!value){$('keyErr').textContent='Paste a key';return}const provider=$('provider').value;const b={provider};if(provider==='custom'){const i=value.indexOf('|');if(i<1){$('keyErr').textContent='Use baseUrl|key';return}b.baseUrl=value.slice(0,i);b.key=value.slice(i+1)}else b.key=value;const r=await call('/api/keys',{method:'POST',body:JSON.stringify(b)});$('keyErr').textContent=r.j.error||'';if(r.status===200){$('keyValue').value='';toast('Key added');loadKeys()}}
+async function removeKey(id){await call('/api/keys/'+id,{method:'DELETE'});loadKeys()}
+async function send(){if(busy)return;const text=$('prompt').value.trim();if(!text)return;$('prompt').value='';const u=document.createElement('div');u.className='msg user';u.textContent=text;$('chat').appendChild(u);const out=document.createElement('div');out.className='msg bot';$('chat').appendChild(out);$('chat').scrollTop=$('chat').scrollHeight;busy=true;$('sendBtn').disabled=true;try{const r=await fetch(apiUrl()+'/v1/chat/completions',{method:'POST',headers:headers(true),body:JSON.stringify({model:$('model').value,messages:[{role:'user',content:text}],stream:true})});if(!r.ok){const j=await r.json();throw new Error(j.error?.message||'HTTP '+r.status)}const reader=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data: '))continue;const d=line.slice(6);if(d==='[DONE]')continue;try{const j=JSON.parse(d);const t=j.choices?.[0]?.delta?.content;if(t)out.textContent+=t}catch{}}}if(!out.textContent)out.textContent='(empty response)'}catch(e){out.textContent='Error: '+e.message}finally{busy=false;$('sendBtn').disabled=false}}
+function clearChat(){$('chat').innerHTML='<div class="msg bot">Ask anything. Your keys stay private.</div>'}
+if(session.token){$('apiUrl').value=session.api||'';enterApp()}else{$('apiUrl').value='https://vrenly-api-YOUR-SUBDOMAIN.workers.dev'}
+$('apiUrl').addEventListener('change',()=>{if(session.api){session.api=$('apiUrl').value.trim();localStorage.setItem(LS,JSON.stringify(session))}});
+</script>
 </body>
 </html>
