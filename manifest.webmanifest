@@ -1,0 +1,10 @@
+{
+  "name": "Vrenly — shared free LLM router",
+  "short_name": "Vrenly",
+  "description": "Front-end demo of a team router for free LLM API tiers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": []
+}
