@@ -132,6 +132,8 @@ body{perspective:1400px}
 .depth-lift{box-shadow:0 2px 0 var(--border),0 10px 24px rgba(16,24,40,.07)}
 [data-theme="dark"] .depth-lift{box-shadow:0 2px 0 #0d1428,0 12px 28px rgba(0,0,0,.4)}
 .hero .ic,.banner .ic{animation:floaty 4s ease-in-out infinite}
+.no-depth [data-tilt]:hover,.no-depth .feature:hover,.no-depth .stat:hover,.no-depth .mark:hover{transform:none;box-shadow:var(--shadow)}
+.no-depth .feature .ic{transform:none}
 </style>
 </head>
 <body>
@@ -262,7 +264,7 @@ body{perspective:1400px}
       <div class="err" id="keyErr"></div><div class="hint">Demo keys stay in this browser only.</div>
     </div>
     <h3>Your keys</h3>
-    <div class="card"><input id="keySearch" placeholder="Search keys…" oninput="loadKeys()"><div id="keyList" style="margin-top:10px"></div></div>
+    <div class="card"><input id="keySearch" placeholder="Search keys…" oninput="ui.key=0;loadKeys()"><div id="keyList" style="margin-top:10px"></div></div>
   </section>
 
   <section id="pane-tokens" class="pane">
@@ -272,7 +274,7 @@ body{perspective:1400px}
       <div id="newTokenBox2" class="item" style="display:none;margin-top:12px"><div class="row"><code id="newToken2"></code><button onclick="copyText(document.getElementById('newToken2').textContent)">Copy</button></div></div>
     </div>
     <h3>All tokens</h3>
-    <div class="card"><input id="tokenSearch" placeholder="Search tokens…" oninput="loadTokens()"><div id="tokenList" style="margin-top:10px"></div></div>
+    <div class="card"><input id="tokenSearch" placeholder="Search tokens…" oninput="ui.token=0;loadTokens()"><div id="tokenList" style="margin-top:10px"></div></div>
   </section>
 
   <section id="pane-team" class="pane">
@@ -329,7 +331,7 @@ body{perspective:1400px}
 
   <section id="pane-activity" class="pane">
     <div class="card"><h2>Activity log</h2>
-      <div class="row"><input id="activitySearch" placeholder="Search activity…" oninput="renderActivity()"><button class="text" onclick="clearActivity()">Clear</button></div>
+      <div class="row"><input id="activitySearch" placeholder="Search activity…" oninput="ui.activity=0;renderActivity()"><button class="text" onclick="clearActivity()">Clear</button></div>
       <div id="activityFull" style="margin-top:10px"></div>
     </div>
   </section>
@@ -446,7 +448,8 @@ const $=id=>document.getElementById(id);
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function haptic(ms){if(!reduceMotion&&navigator.vibrate)navigator.vibrate(ms||8)}
 let depthOn=localStorage.getItem('vrenly-3d')!=='off';
-function toggleDepth(){depthOn=!depthOn;localStorage.setItem('vrenly-3d',depthOn?'on':'off');$('depthBtn').textContent=depthOn?'On':'Off';if(!depthOn)document.querySelectorAll('[data-tilt]').forEach(el=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});haptic(10)}
+function toggleDepth(){depthOn=!depthOn;localStorage.setItem('vrenly-3d',depthOn?'on':'off');$('depthBtn').textContent=depthOn?'On':'Off';document.documentElement.classList.toggle('no-depth',!depthOn);if(!depthOn)document.querySelectorAll('[data-tilt]').forEach(el=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});haptic(10)}
+document.documentElement.classList.toggle('no-depth',!depthOn);
 $('depthBtn').textContent=depthOn?'On':'Off';
 document.addEventListener('pointermove',e=>{if(!depthOn||reduceMotion||e.pointerType!=='mouse')return;const el=e.target.closest('[data-tilt]');if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.setProperty('--rx',(-y*7).toFixed(2)+'deg');el.style.setProperty('--ry',(x*7).toFixed(2)+'deg')});
 document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-tilt]');if(el){el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
@@ -467,6 +470,7 @@ $('alertThreshold').addEventListener('change',()=>{demo.settings.alert=Math.max(
 function checkAlert(){const use=30,th=demo.settings.alert||25;if(use>=th){$('quotaAlert').style.display='';$('quotaAlertText').innerHTML='<b>Quota alert.</b> Sample usage is at '+use+'% of the RPM cap (threshold '+th+'%). In a live setup this would notify the team.'}else $('quotaAlert').style.display='none'}
 function logEvent(kind,text){demo.activity.unshift({kind,text,t:new Date().toISOString()});demo.activity=demo.activity.slice(0,50);save();renderActivity()}
 function paged(items,page,kind,render){const shown=items.slice(0,(page[kind]+1)*ui.size);const body=shown.length?shown.map(render).join(''):'<div class="hint">Nothing here yet.</div>';return body+(items.length>shown.length?'<button class="text wide" onclick="ui.'+kind+'++;'+kind+'Render()">Show more ('+(items.length-shown.length)+' left)</button>':'')}
+function activityRender(){renderActivity()}
 function renderActivity(){const q=($('activitySearch')?.value||'').toLowerCase();const items=demo.activity.filter(a=>(a.kind+' '+a.text).toLowerCase().includes(q));const html=paged(items,ui,'activity',a=>`<div class="log"><span class="tag">${esc(a.kind)}</span><span>${esc(a.text)}</span><time>${esc(a.t.slice(11,16))}</time></div>`);$('activity').innerHTML=html;$('activityFull').innerHTML=html}
 function demoLogin(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent='Demo workspace';$('modeBadge').textContent='demo';$('modeBadge').classList.add('demo');$('signout').style.display='';loadKeys();loadTokens();loadMembers();loadAdmin();renderActivity();renderModels();updateBudget();checkAlert();haptic(14);requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach((i,idx)=>{i.style.transitionDelay=(idx*90)+'ms';i.style.width=i.style.getPropertyValue('--w')}));if(!reduceMotion)document.querySelectorAll('.stat').forEach((s,idx)=>{s.style.animationDelay=(idx*70)+'ms';s.classList.add('hl');setTimeout(()=>{s.classList.remove('hl');s.style.animationDelay=''},760+idx*70)});countUp($('pool'),14)}
 function logout(){demo={keys:[],tokens:[],members:[],activity:[],settings:demo.settings};save();$('app').style.display='none';$('authScreen').style.display='';$('modeBadge').textContent='preview';$('modeBadge').classList.remove('demo');$('signout').style.display='none'}
