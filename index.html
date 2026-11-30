@@ -132,6 +132,25 @@ body{perspective:1400px}
 .depth-lift{box-shadow:0 2px 0 var(--border),0 10px 24px rgba(16,24,40,.07)}
 [data-theme="dark"] .depth-lift{box-shadow:0 2px 0 #0d1428,0 12px 28px rgba(0,0,0,.4)}
 .hero .ic,.banner .ic{animation:floaty 4s ease-in-out infinite}
+@keyframes logoIn{0%{opacity:0;transform:scale(.7) rotate(-14deg)}70%{transform:scale(1.08) rotate(4deg)}100%{opacity:1;transform:none}}
+.mark{animation:logoIn .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes indicator{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tabs button{position:relative}
+.tabs button.on::after{content:'';position:absolute;left:13px;right:13px;bottom:-1px;height:2px;background:var(--accent);animation:indicator .28s ease both}
+.badge.demo::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:6px;animation:blink 1.6s infinite}
+.pane.on>.card,.pane.on>.stats{animation:rise .38s ease both}
+.pane.on>.card:nth-child(2),.pane.on>.stats:nth-child(2){animation-delay:.05s}
+.pane.on>.card:nth-child(3),.pane.on>.stats:nth-child(3){animation-delay:.1s}
+.pane.on>.card:nth-child(4){animation-delay:.15s}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px;margin:8px 0 4px}
+.spark i{flex:1;background:var(--accent);border-radius:2px 2px 0 0;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both;opacity:.75}
+.spark i:nth-child(2n){background:var(--ok)}
+@keyframes toastbar{from{width:100%}to{width:0}}
+#toast{overflow:hidden}
+#toast.show::after{content:'';position:absolute;left:0;bottom:0;height:2px;background:var(--accent);animation:toastbar 2.4s linear forwards}
+@keyframes confetti{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(540deg)}}
+.confetti{position:fixed;width:6px;height:6px;border-radius:2px;pointer-events:none;z-index:40;animation:confetti .9s ease-out forwards}
 .no-depth [data-tilt]:hover,.no-depth .feature:hover,.no-depth .stat:hover,.no-depth .mark:hover{transform:none;box-shadow:var(--shadow)}
 .no-depth .feature .ic{transform:none}
 </style>
@@ -313,6 +332,9 @@ body{perspective:1400px}
       <div class="kv"><span>Median latency</span><b>407 ms</b></div>
       <div class="kv"><span>Cache hit rate</span><b>78.6%</b></div>
       <div class="kv"><span>Failovers (30d)</span><b>3</b></div>
+      <div class="spark" aria-label="sample request volume sparkline">
+        <i style="height:35%;animation-delay:.02s"></i><i style="height:52%;animation-delay:.05s"></i><i style="height:44%;animation-delay:.08s"></i><i style="height:68%;animation-delay:.11s"></i><i style="height:58%;animation-delay:.14s"></i><i style="height:82%;animation-delay:.17s"></i><i style="height:71%;animation-delay:.2s"></i><i style="height:95%;animation-delay:.23s"></i><i style="height:64%;animation-delay:.26s"></i><i style="height:78%;animation-delay:.29s"></i><i style="height:90%;animation-delay:.32s"></i><i style="height:100%;animation-delay:.35s"></i>
+      </div>
       <div class="hint">Sample reliability metrics — no live monitoring is connected.</div>
     </div>
     <div class="card"><h2>Requests by task</h2>
@@ -455,6 +477,8 @@ document.addEventListener('pointermove',e=>{if(!depthOn||reduceMotion||e.pointer
 document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-tilt]');if(el){el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||reduceMotion)return;const r=document.createElement('span');r.className='ripple';const rect=b.getBoundingClientRect(),s=Math.max(rect.width,rect.height);r.style.width=r.style.height=s+'px';r.style.left=(e.clientX-rect.left-s/2)+'px';r.style.top=(e.clientY-rect.top-s/2)+'px';b.appendChild(r);setTimeout(()=>r.remove(),520);haptic(8)});
 function countUp(el,target){if(reduceMotion){el.textContent=target;return}const start=performance.now(),dur=520;function step(t){const p=Math.min(1,(t-start)/dur);el.textContent=Math.round(target*p);if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+function animateStats(){if(reduceMotion)return;document.querySelectorAll('.stat b').forEach((el,idx)=>{const m=String(el.textContent).match(/^(\d+)(\D.*)?$/);if(!m)return;const target=Number(m[1]),suffix=m[2]||'',start=performance.now(),dur=620+idx*60;function step(t){const p=Math.min(1,(t-start)/dur);el.textContent=Math.round(target*p)+suffix;if(p<1)requestAnimationFrame(step)}setTimeout(()=>requestAnimationFrame(step),idx*70)})}
+function celebrate(){if(reduceMotion)return;const x=window.innerWidth/2,y=window.innerHeight-90;for(let i=0;i<16;i++){const s=document.createElement('span');s.className='confetti';const a=(Math.PI*2*i)/16+Math.random()*.3,d=35+Math.random()*75;s.style.background=['var(--accent)','var(--ok)','var(--warn)'][i%3];s.style.left=(x-3)+'px';s.style.top=(y-3)+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
 function save(){localStorage.setItem(LS,JSON.stringify(demo))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function toast(m){const t=$('toast');t.textContent=m;t.className='show';clearTimeout(t._t);t._t=setTimeout(()=>t.className='',2400)}
@@ -472,7 +496,7 @@ function logEvent(kind,text){demo.activity.unshift({kind,text,t:new Date().toISO
 function paged(items,page,kind,render){const shown=items.slice(0,(page[kind]+1)*ui.size);const body=shown.length?shown.map(render).join(''):'<div class="hint">Nothing here yet.</div>';return body+(items.length>shown.length?'<button class="text wide" onclick="ui.'+kind+'++;'+kind+'Render()">Show more ('+(items.length-shown.length)+' left)</button>':'')}
 function activityRender(){renderActivity()}
 function renderActivity(){const q=($('activitySearch')?.value||'').toLowerCase();const items=demo.activity.filter(a=>(a.kind+' '+a.text).toLowerCase().includes(q));const html=paged(items,ui,'activity',a=>`<div class="log"><span class="tag">${esc(a.kind)}</span><span>${esc(a.text)}</span><time>${esc(a.t.slice(11,16))}</time></div>`);$('activity').innerHTML=html;$('activityFull').innerHTML=html}
-function demoLogin(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent='Demo workspace';$('modeBadge').textContent='demo';$('modeBadge').classList.add('demo');$('signout').style.display='';loadKeys();loadTokens();loadMembers();loadAdmin();renderActivity();renderModels();updateBudget();checkAlert();haptic(14);requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach((i,idx)=>{i.style.transitionDelay=(idx*90)+'ms';i.style.width=i.style.getPropertyValue('--w')}));if(!reduceMotion)document.querySelectorAll('.stat').forEach((s,idx)=>{s.style.animationDelay=(idx*70)+'ms';s.classList.add('hl');setTimeout(()=>{s.classList.remove('hl');s.style.animationDelay=''},760+idx*70)});countUp($('pool'),14)}
+function demoLogin(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent='Demo workspace';$('modeBadge').textContent='demo';$('modeBadge').classList.add('demo');$('signout').style.display='';loadKeys();loadTokens();loadMembers();loadAdmin();renderActivity();renderModels();updateBudget();checkAlert();haptic(14);requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach((i,idx)=>{i.style.transitionDelay=(idx*90)+'ms';i.style.width=i.style.getPropertyValue('--w')}));if(!reduceMotion)document.querySelectorAll('.stat').forEach((s,idx)=>{s.style.animationDelay=(idx*70)+'ms';s.classList.add('hl');setTimeout(()=>{s.classList.remove('hl');s.style.animationDelay=''},760+idx*70)});animateStats()}
 function logout(){demo={keys:[],tokens:[],members:[],activity:[],settings:demo.settings};save();$('app').style.display='none';$('authScreen').style.display='';$('modeBadge').textContent='preview';$('modeBadge').classList.remove('demo');$('signout').style.display='none'}
 function auth(){$('authErr').textContent='No backend connected yet. Use Explore the demo.'}
 function pane(n){document.querySelectorAll('.pane').forEach(s=>s.classList.toggle('on',s.id==='pane-'+n));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));haptic(6);window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'})}
@@ -484,7 +508,7 @@ function loadAdmin(){$('adminMembers').textContent=demo.members.length;$('adminK
 function updateMember(id,field,val){const m=demo.members.find(x=>x.id===id);if(!m)return;m[field]=field==='rpm'?Math.max(1,Number(val)||60):val;save();loadMembers();loadAdmin();toast('Updated')}
 function addKey(){const v=$('keyValue').value.trim();if(!v){$('keyErr').textContent='Paste a key';return}const provider=$('provider').value;demo.keys.push({id:uid(),provider,masked:mask(v)});save();$('keyValue').value='';$('keyErr').textContent='';toast('Added to demo (local only)');logEvent('key','Added '+provider+' key');keyRender();loadAdmin()}
 function removeKey(id){const k=demo.keys.find(x=>x.id===id);demo.keys=demo.keys.filter(x=>x.id!==id);save();logEvent('key','Removed '+(k?k.provider:'')+' key');keyRender();loadAdmin()}
-function createToken(){const name=($('tokenName').value||$('tokenName2').value||'').trim()||'Shared token';const token='demo_'+uid()+uid();demo.tokens.unshift({id:uid(),name,token,masked:mask(token)});save();$('newToken').textContent=token;$('newToken2').textContent=token;$('newTokenBox').style.display='';$('newTokenBox2').style.display='';if(!reduceMotion){$('newTokenBox').classList.add('pop3d');$('newTokenBox2').classList.add('pop3d');setTimeout(()=>{$('newTokenBox').classList.remove('pop3d');$('newTokenBox2').classList.remove('pop3d')},500)}$('tokenName').value='';$('tokenName2').value='';toast('Demo token created');logEvent('token','Created token: '+name);tokenRender();loadAdmin()}
+function createToken(){const name=($('tokenName').value||$('tokenName2').value||'').trim()||'Shared token';const token='demo_'+uid()+uid();demo.tokens.unshift({id:uid(),name,token,masked:mask(token)});save();$('newToken').textContent=token;$('newToken2').textContent=token;$('newTokenBox').style.display='';$('newTokenBox2').style.display='';if(!reduceMotion){$('newTokenBox').classList.add('pop3d');$('newTokenBox2').classList.add('pop3d');setTimeout(()=>{$('newTokenBox').classList.remove('pop3d');$('newTokenBox2').classList.remove('pop3d')},500)}$('tokenName').value='';$('tokenName2').value='';toast('Demo token created');celebrate();logEvent('token','Created token: '+name);tokenRender();loadAdmin()}
 function revokeToken(id){const t=demo.tokens.find(x=>x.id===id);demo.tokens=demo.tokens.filter(x=>x.id!==id);save();logEvent('token','Revoked '+(t?t.name:'')+' token');tokenRender();loadAdmin()}
 function addMember(){const name=$('memberName').value.trim();if(!name){toast('Name required',true);return}const rpm=Math.max(1,Number($('memberRpm').value)||60);demo.members.push({id:uid(),name,rpm,role:'member'});save();$('memberName').value='';toast('Teammate added');logEvent('team','Added '+name+' ('+rpm+' RPM)');loadMembers();loadAdmin()}
 function invite(){const email=$('inviteEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Valid email required',true);return}const token='demo_'+uid()+uid();demo.tokens.unshift({id:uid(),name:email,token,masked:mask(token)});save();$('inviteOut').innerHTML='Invitation ready for <b>'+esc(email)+'</b> — token <code>'+token+'</code> (demo only, no email sent)';logEvent('team','Invited '+email);tokenRender();loadAdmin()}
