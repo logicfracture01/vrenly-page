@@ -11,9 +11,9 @@
 [data-theme="dark"]{--bg:#0b1220;--surface:#121b2e;--border:#28344d;--text:#e6ecff;--muted:#94a3c4;--accent:#8b93ff;--accent-dark:#a5acff;--soft:#1d2742;--accent-line:#3a4b7a;--accent-text:#cdd9ff;--subtle:#0f1729;--track:#0d1428;--hover:#1b2440;--ok:#3ac9b5;--warn:#fbbf24;--err:#fb7185;--shadow:0 1px 2px rgba(0,0,0,.35)}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
-.app{max-width:780px;margin:0 auto;padding:22px 18px 100px}
-header{display:flex;align-items:center;gap:11px;margin-bottom:22px}
-.mark{width:38px;height:38px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:-.5px}
+.app{max-width:880px;margin:0 auto;padding:20px 20px 100px}
+header{display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:15;background:var(--bg);padding:10px 0 12px;margin:-20px -20px 14px;padding-left:20px;padding-right:20px;border-bottom:1px solid var(--border)}
+.mark{width:40px;height:40px;border:1px solid var(--border);border-radius:10px;background:var(--surface);box-shadow:var(--shadow);object-fit:contain;padding:2px}
 h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.3px}
 .sub{color:var(--muted);font-size:12px;margin-top:1px}.spacer{flex:1}
 .iconbtn{border:1px solid var(--border);background:var(--surface);border-radius:8px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
@@ -41,7 +41,7 @@ label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em
 .feature b{display:block;font-size:12px;margin-bottom:3px}.feature span.t{font-size:11px;color:var(--muted);display:block}
 .err{color:var(--err);font-size:12px;min-height:16px;margin-top:8px}
 .hint{font-size:11px;color:var(--muted);margin-top:8px}
-.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:71px;z-index:14;background:var(--bg);padding:6px 0}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);flex:none;min-height:44px;padding:0 13px;font-size:12px}
 .tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:650}
@@ -52,6 +52,8 @@ label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em
 .stat b{display:block;font-size:20px;font-weight:650;letter-spacing:-.4px}
 .stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .bar{height:4px;background:var(--track);border-radius:3px;overflow:hidden;margin-top:9px}
+.split{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:4px 0 12px;background:var(--track)}
+.split i{display:block;height:100%}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .7s ease}
 .banner{background:var(--soft);border-color:var(--accent-line);color:var(--accent-text);display:flex;gap:10px;align-items:flex-start}
 .banner.warn{background:rgba(180,83,9,.08);border-color:rgba(180,83,9,.25);color:var(--warn)}
@@ -135,7 +137,7 @@ body{perspective:1400px}
 <body>
 <div class="app">
 <header>
-  <div class="mark">V</div>
+  <img class="mark" src="/logo.svg" alt="Vrenly logo">
   <div><h1>Vrenly</h1><div class="sub" id="who">One account. Shared free models.</div></div>
   <span class="spacer"></span>
   <button class="iconbtn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark mode"></button>
@@ -203,6 +205,14 @@ body{perspective:1400px}
       </div>
       <div class="hint">Illustrative only — no real request is sent in demo mode.</div>
     </div>
+    <div class="card"><h2>Auto router distribution</h2>
+      <div class="split"><i style="width:60%;background:var(--accent)"></i><i style="width:25%;background:var(--ok)"></i><i style="width:10%;background:var(--warn)"></i><i style="width:5%;background:var(--muted)"></i></div>
+      <div class="kv"><span>DeepSeek V4.1 Flash</span><span>60%</span></div>
+      <div class="kv"><span>Gemini 3.8 Flash</span><span>25%</span></div>
+      <div class="kv"><span>Groq GPT-OSS</span><span>10%</span></div>
+      <div class="kv"><span>Claude Opus 5.5</span><span>5%</span></div>
+      <div class="hint">Sample split from an "auto" route — no live traffic.</div>
+    </div>
     <div class="card">
       <h2>Try a request</h2>
       <div class="row" style="margin-bottom:10px"><select id="model"><option value="auto">auto — smart free pool</option><option value="paid">paid — owner route</option></select><button class="text" onclick="clearChat()">Clear</button></div>
@@ -231,6 +241,10 @@ body{perspective:1400px}
       <div class="row"><input id="routePrompt" placeholder="Type a task to classify"><button class="primary" onclick="classifyUI()">Classify</button></div>
       <div id="classifyOut" class="hint" style="margin-top:12px">Result appears here.</div>
       <div class="chips"><button class="chip" onclick="routeUse('debug this python function')">debug python</button><button class="chip" onclick="routeUse('translate this paragraph to French')">translate</button><button class="chip" onclick="routeUse('compare two architectures')">compare</button></div>
+    </div>
+    <div class="card"><h2>Routing strategies</h2>
+      <div class="chips"><button class="chip" onclick="strategy('failover')">Failover</button><button class="chip" onclick="strategy('latency')">Latency</button><button class="chip" onclick="strategy('auto')">Auto</button><button class="chip" onclick="strategy('balance')">Load balance</button><button class="chip" onclick="strategy('region')">Region</button></div>
+      <div id="strategyOut" class="hint" style="margin-top:10px">Pick a strategy to see how Vrenly would route.</div>
     </div>
     <div class="card"><h2>Provider capability map</h2>
       <div class="kv"><span>Groq</span><span>fast · code · general</span></div>
@@ -292,6 +306,13 @@ body{perspective:1400px}
       <div class="kv"><span>Est. value saved</span><b>$3.42</b></div>
       <div class="hint">Sample analytics — no real traffic has been measured.</div>
     </div>
+    <div class="card"><h2>Service levels</h2>
+      <div class="kv"><span>Success with failover</span><b>99.25%</b></div>
+      <div class="kv"><span>Median latency</span><b>407 ms</b></div>
+      <div class="kv"><span>Cache hit rate</span><b>78.6%</b></div>
+      <div class="kv"><span>Failovers (30d)</span><b>3</b></div>
+      <div class="hint">Sample reliability metrics — no live monitoring is connected.</div>
+    </div>
     <div class="card"><h2>Requests by task</h2>
       <div class="kv"><span>Code</span><span style="width:45%"><span class="bar"><i style="width:45%"></i></span></span></div>
       <div class="kv"><span>Reasoning</span><span style="width:30%"><span class="bar"><i style="width:30%"></i></span></span></div>
@@ -343,6 +364,13 @@ body{perspective:1400px}
       <div class="row"><input id="modelSearch" placeholder="Search model or provider…" oninput="renderModels()"><button class="text" onclick="$('modelSearch').value='';renderModels()">Clear</button></div>
       <div class="hint">Sample free model IDs from the provider catalog. No live catalog is connected.</div>
     </div>
+    <div class="card"><h2>Trending models</h2>
+      <div class="kv"><span>DeepSeek V4.1 Flash</span><span>106.1T / wk <b style="color:var(--ok)">+54%</b></span></div>
+      <div class="kv"><span>GPT-OSS 120B</span><span>33.0T / wk <b style="color:var(--err)">-71%</b></span></div>
+      <div class="kv"><span>Gemini 3.8 Flash</span><span>12.6T / wk <b style="color:var(--muted)">-2%</b></span></div>
+      <div class="kv"><span>GLM 5.3 Flash</span><span>12.6T / wk <b style="color:var(--ok)">+8%</b></span></div>
+      <div class="hint">Sample leaderboard — no live ranking data.</div>
+    </div>
     <div class="card" id="modelList"></div>
   </section>
 
@@ -354,6 +382,18 @@ body{perspective:1400px}
       <div class="kv"><span>Password storage</span><span>PBKDF2-SHA256 + salt</span></div>
       <div class="kv"><span>Key storage</span><span>encrypted at rest</span></div>
       <div class="hint">Sample security policy for illustration — no live enforcement in this demo.</div>
+    </div>
+    <div class="card"><h2>Bring your own keys</h2>
+      <div class="sub" style="margin-bottom:10px">Add keys from providers you already use. They join the shared pool; your teammates never see the values.</div>
+      <div class="kv"><span>Supported</span><span>OpenAI-compatible endpoints</span></div>
+      <div class="kv"><span>Visibility</span><span>masked to everyone, including admins</span></div>
+      <div class="kv"><span>Control</span><span>pause, rotate or remove anytime</span></div>
+    </div>
+    <div class="card"><h2>Data policy</h2>
+      <div class="kv"><span>Prompt retention</span><span>choose per provider</span></div>
+      <div class="kv"><span>Training</span><span>opt-out preferred</span></div>
+      <div class="kv"><span>Region</span><span>EU / US / any</span></div>
+      <div class="hint">Sample policy controls — no live enforcement in this demo.</div>
     </div>
     <div class="card"><h2>Token scopes</h2>
       <div class="kv"><span>auto</span><span>shared free pool</span></div>
@@ -370,6 +410,12 @@ body{perspective:1400px}
       <div class="kv"><b>Total</b><b>$0.016</b></div>
       <div class="hint">Sample figures — no real charges or payments exist in this demo.</div>
       <button class="wide" style="margin-top:12px" onclick="exportBilling()">Export CSV</button>
+    </div>
+    <div class="card"><h2>Spend controls</h2>
+      <div class="row"><span class="sub" style="flex:1">Monthly budget (sample)</span><input id="budgetLimit" type="number" class="mini" value="50" oninput="updateBudget()"></div>
+      <div class="bar" style="height:8px"><i id="budgetBar" style="width:32%"></i></div>
+      <div class="row" style="margin-top:10px"><span class="sub" style="flex:1">Alert at</span><input id="budgetAlertPct" type="number" class="mini" value="80" oninput="updateBudget()"><span class="sub">%</span></div>
+      <div class="hint" id="budgetHint">$16 of $50 used (32%). Alert at 80%.</div>
     </div>
   </section>
 
@@ -422,7 +468,7 @@ function checkAlert(){const use=30,th=demo.settings.alert||25;if(use>=th){$('quo
 function logEvent(kind,text){demo.activity.unshift({kind,text,t:new Date().toISOString()});demo.activity=demo.activity.slice(0,50);save();renderActivity()}
 function paged(items,page,kind,render){const shown=items.slice(0,(page[kind]+1)*ui.size);const body=shown.length?shown.map(render).join(''):'<div class="hint">Nothing here yet.</div>';return body+(items.length>shown.length?'<button class="text wide" onclick="ui.'+kind+'++;'+kind+'Render()">Show more ('+(items.length-shown.length)+' left)</button>':'')}
 function renderActivity(){const q=($('activitySearch')?.value||'').toLowerCase();const items=demo.activity.filter(a=>(a.kind+' '+a.text).toLowerCase().includes(q));const html=paged(items,ui,'activity',a=>`<div class="log"><span class="tag">${esc(a.kind)}</span><span>${esc(a.text)}</span><time>${esc(a.t.slice(11,16))}</time></div>`);$('activity').innerHTML=html;$('activityFull').innerHTML=html}
-function demoLogin(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent='Demo workspace';$('modeBadge').textContent='demo';$('modeBadge').classList.add('demo');$('signout').style.display='';loadKeys();loadTokens();loadMembers();loadAdmin();renderActivity();renderModels();checkAlert();haptic(14);requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach((i,idx)=>{i.style.transitionDelay=(idx*90)+'ms';i.style.width=i.style.getPropertyValue('--w')}));if(!reduceMotion)document.querySelectorAll('.stat').forEach((s,idx)=>{s.style.animationDelay=(idx*70)+'ms';s.classList.add('hl');setTimeout(()=>{s.classList.remove('hl');s.style.animationDelay=''},760+idx*70)});countUp($('pool'),14)}
+function demoLogin(){$('authScreen').style.display='none';$('app').style.display='';$('who').textContent='Demo workspace';$('modeBadge').textContent='demo';$('modeBadge').classList.add('demo');$('signout').style.display='';loadKeys();loadTokens();loadMembers();loadAdmin();renderActivity();renderModels();updateBudget();checkAlert();haptic(14);requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach((i,idx)=>{i.style.transitionDelay=(idx*90)+'ms';i.style.width=i.style.getPropertyValue('--w')}));if(!reduceMotion)document.querySelectorAll('.stat').forEach((s,idx)=>{s.style.animationDelay=(idx*70)+'ms';s.classList.add('hl');setTimeout(()=>{s.classList.remove('hl');s.style.animationDelay=''},760+idx*70)});countUp($('pool'),14)}
 function logout(){demo={keys:[],tokens:[],members:[],activity:[],settings:demo.settings};save();$('app').style.display='none';$('authScreen').style.display='';$('modeBadge').textContent='preview';$('modeBadge').classList.remove('demo');$('signout').style.display='none'}
 function auth(){$('authErr').textContent='No backend connected yet. Use Explore the demo.'}
 function pane(n){document.querySelectorAll('.pane').forEach(s=>s.classList.toggle('on',s.id==='pane-'+n));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));haptic(6);window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'})}
@@ -454,6 +500,9 @@ const MODELS=[
 function renderModels(){const q=($('modelSearch')?.value||'').toLowerCase();const rows=MODELS.filter(m=>m.join(' ').toLowerCase().includes(q));$('modelList').innerHTML=rows.length?rows.map(m=>`<div class="kv"><span><span class="pill blue">${esc(m[0])}</span> <code>${esc(m[1])}</code></span><span>${esc(m[2])}</span></div>`).join(''):'<div class="hint">No models match that search.</div>'}
 function exportBilling(){const csv='user,tokens,est_usd\nfriend1,1420,0.009\nteammate97,860,0.005\nyou,310,0.002\n';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='vrenly-billing-demo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('CSV exported (sample data)')}
 function classify(text){if(/refactor|function|bug|code|python|javascript|test|debug/i.test(text))return 'code';if(/trade-?off|architecture|explain|why|compare/i.test(text))return 'reason';if(/summar|brief|translate|list/i.test(text))return 'cheap';if(/image|vision|screenshot/i.test(text))return 'vision';return 'general'}
+const STRATEGIES={failover:'If a provider returns 429 or 5xx, the request moves to the next key in your chain. Your app never sees the error.',latency:'Each request goes to the provider with the best recent time-to-first-token and output speed.',auto:'A task classifier picks the route: easy requests go to fast models, hard ones to stronger models.',balance:'Traffic is split across models by the shares you set, for example 70/30. Sticky sessions keep the same model.',region:'Requests route to the nearest data region — EU, US or APAC — for data residency and lower latency.'};
+function strategy(n){$('strategyOut').innerHTML='<b>'+esc(n)+'</b> — '+esc(STRATEGIES[n]||'')+' <span style="color:var(--muted)">(demo only)</span>'}
+function updateBudget(){const limit=Math.max(1,Number($('budgetLimit').value)||50),alert=Math.min(100,Math.max(1,Number($('budgetAlertPct').value)||80)),used=16,pct=Math.min(100,Math.round(used/limit*100));$('budgetBar').style.width=pct+'%';$('budgetHint').innerHTML='$'+used+' of $'+limit+' used ('+pct+'%). '+(pct>=alert?'<b style="color:var(--warn)">Alert threshold reached</b>':'Alert at '+alert+'%.')}
 function classifyUI(){const t=$('routePrompt').value.trim();if(!t){$('classifyOut').textContent='Type a task first.';return}const k=classify(t),provider=demo.keys.length?demo.keys[0].provider:'shared free pool';$('classifyOut').innerHTML='Task: <b>'+k+'</b> · would route to <b>'+esc(provider)+'</b> (demo classification, no request sent)';logEvent('route','Classified as '+k)}
 function clearChat(){$('chat').innerHTML='<div class="msg bot">Ask anything. In demo mode replies are simulated and clearly marked.</div>';$('flowTask').textContent='waiting';$('flowKind').textContent='—';$('flowProvider').textContent='—';$('flowReply').textContent='—'}
 function send(){
