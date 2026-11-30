@@ -506,7 +506,7 @@ if(sessionStorage.getItem('vrenly-demo-active')==='1'){/* no auto login */}
 $('alertThreshold').value=demo.settings.alert||25;
 $('alertThreshold').addEventListener('change',()=>{demo.settings.alert=Math.max(1,Math.min(100,Number($('alertThreshold').value)||25));$('alertThreshold').value=demo.settings.alert;save();checkAlert()});
 updateRange();renderNotif();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js').then(r=>r.update()).catch(()=>{});
 </script>
 </body>
 </html>

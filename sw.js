@@ -1,5 +1,7 @@
-const CACHE='vrenly-demo-v1';
-const ASSETS=['/','/index.html','/manifest.webmanifest'];
+const VERSION='v2';
+const CACHE='vrenly-demo-'+VERSION;
+const ASSETS=['/','/index.html','/manifest.webmanifest','/logo.svg'];
+self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
